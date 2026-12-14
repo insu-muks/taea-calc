@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F6F5FA">
+<title>태아보험 기준일 계산기 · 한경묵 설계사</title>
+<meta name="description" content="출산 예정일·마지막 생리 시작일·현재 임신 주수 중 하나만 넣으면 16주 확인 시점과 태아 특약 기준일(22주 0일)이 날짜로 계산됩니다. 참고용 도구입니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    /* 2026 팔레트 · 모던 소프트 바이올렛 · 캔버스 = 쿨 라벤더 화이트, 포인트 = 소프트 바이올렛 */
+    --paper:#F6F5FA;
+    --card:#FFFFFF;
+    --poster:#FFFFFF;
+    --band:#F9F8FC;
+    --track:#EAE7F3;
+    --ink:#181622;
+    --ink-2:#322F40;
+    --muted:#5F5B70;
+    --faint:#868296;
+    --line:rgba(24,22,34,.08);
+    --line-2:rgba(24,22,34,.14);
+    --accent:#6347E5;
+    --accent-deep:#5235D0;
+    --accent-soft:rgba(99,71,229,.08);
+    --accent-tint:#EFEBFD;
+    --accent-line:rgba(99,71,229,.18);
+    --on-accent:#FFFFFF;
+    --red:#C62828;
+    --r-lg:20px;
+    --r-sm:10px;
+    --r-md:14px;
+    --r-sec:16px;
+    --pad:22px;
+    --col:600px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--paper);scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink-2);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:15px;line-height:1.6;letter-spacing:-.012em;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  }
+  ::selection{background:rgba(99,71,229,.16)}
+  h1,h2,h3,p,dl,dd,dt,ul{margin:0}
+  ul{padding:0;list-style:none}
+  button{font-family:inherit}
+  [hidden]{display:none!important}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  .ga-date,.dd-date,.tl-week,.tl-meta,.r-date,.g-labels,.g-foot{text-rendering:geometricPrecision}
+  .wrap{max-width:var(--col);margin:0 auto;padding:0 var(--pad) 72px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ---------- top bar ---------- */
+  .appbar{
+    position:sticky;top:0;z-index:40;
+    background:rgba(246,245,250,.86);
+    -webkit-backdrop-filter:saturate(150%) blur(12px);
+    backdrop-filter:saturate(150%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .appbar-in{
+    max-width:var(--col);margin:0 auto;padding:0 var(--pad);height:52px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .brand .mark{width:7px;height:7px;background:var(--accent);border-radius:50%;display:block;flex:0 0 auto}
+  .brand span.role{font-weight:400;color:var(--muted)}
+  .specialty{font-size:10.5px;font-weight:500;color:var(--faint);letter-spacing:.04em}
+
+  /* ---------- hero ---------- */
+  .hero{padding:34px 0 0}
+  .kicker{
+    display:flex;align-items:center;gap:10px;
+    font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.1em;
+  }
+  .kicker::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--accent);flex:0 0 auto}
+  h1{
+    margin-top:14px;
+    font-size:clamp(34px,9.6vw,44px);
+    line-height:1.16;font-weight:700;letter-spacing:-.05em;
+    color:var(--ink);word-break:keep-all;text-wrap:balance;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{
+    margin-top:14px;font-size:13.5px;line-height:1.68;color:var(--muted);
+    letter-spacing:-.014em;word-break:keep-all;max-width:30em;text-wrap:pretty;
+  }
+  .lead b{font-weight:600;color:var(--ink-2)}
+
+  /* ---------- form ---------- */
+  .calc{margin-top:34px}
+  .field + .field{margin-top:22px}
+  .flabel{
+    display:block;font-size:10.5px;font-weight:600;color:var(--muted);
+    letter-spacing:.05em;margin-bottom:9px;
+  }
+
+  /* segmented control */
+  .seg{
+    position:relative;display:grid;border:1px solid var(--line);
+    border-radius:var(--r-md);padding:3px;gap:0;background:var(--track);
+  }
+  .seg-2{grid-template-columns:repeat(2,1fr)}
+  .seg-3{grid-template-columns:repeat(3,1fr)}
+  .seg-pill{
+    position:absolute;top:0;left:0;width:0;height:0;
+    background:var(--accent);border-radius:var(--r-sm);
+    transition:transform .42s var(--ease),width .42s var(--ease),height .42s var(--ease);
+    pointer-events:none;
+  }
+  .seg button{
+    position:relative;z-index:1;
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    height:42px;padding:0 6px;border-radius:var(--r-sm);
+    font-size:13px;font-weight:600;color:var(--muted);letter-spacing:-.025em;
+    white-space:nowrap;transition:color .24s var(--ease);
+  }
+  .seg button[aria-pressed="true"]{color:var(--on-accent)}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .seg-3 button{font-size:clamp(10.5px,2.9vw,11.5px);letter-spacing:-.04em;padding:0}
+
+  /* tabs */
+  .tabs{
+    position:relative;display:grid;grid-template-columns:repeat(3,1fr);
+    border-bottom:1px solid var(--line);
+  }
+  .tabs button{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    height:44px;padding:0 2px;
+    font-size:clamp(11px,3.1vw,12.5px);font-weight:600;color:var(--muted);
+    letter-spacing:-.03em;white-space:nowrap;
+    transition:color .22s var(--ease);
+  }
+  .tabs button[aria-selected="true"]{color:var(--ink);font-weight:700}
+  .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+  .tab-line{
+    position:absolute;left:0;bottom:-1px;height:2px;width:0;
+    background:var(--accent);border-radius:2px;pointer-events:none;
+    transition:transform .42s var(--ease),width .42s var(--ease);
+  }
+
+  /* inputs */
+  .pane{margin-top:22px}
+  .date-field{
+    position:relative;border:1px solid var(--line-2);border-radius:var(--r-md);
+    background:var(--card);transition:border-color .2s,box-shadow .2s;
+  }
+  .date-echo{
+    display:flex;align-items:center;height:56px;padding:0 44px 0 16px;
+    font-size:21px;font-weight:600;letter-spacing:-.035em;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-variant-numeric:tabular-nums;pointer-events:none;
+  }
+  .date-echo.is-empty{font-size:15.5px;font-weight:500;color:var(--muted);letter-spacing:-.02em}
+  .date-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  /* iOS Safari·WKWebView에서도 터치가 실제 input에 닿도록 opacity 대신 투명 글자로 숨긴다 */
+  .date-input{
+    position:absolute;inset:0;z-index:3;width:100%;height:100%;
+    opacity:1;border:0;padding:0;margin:0;cursor:pointer;
+    background:transparent;color:transparent;-webkit-text-fill-color:transparent;
+    caret-color:transparent;font-size:16px;-webkit-tap-highlight-color:transparent;
+  }
+  .date-input::-webkit-date-and-time-value{color:transparent;-webkit-text-fill-color:transparent;opacity:0}
+  .date-input::-webkit-datetime-edit,
+  .date-input::-webkit-datetime-edit-fields-wrapper,
+  .date-input::-webkit-datetime-edit-text,
+  .date-input::-webkit-datetime-edit-year-field,
+  .date-input::-webkit-datetime-edit-month-field,
+  .date-input::-webkit-datetime-edit-day-field{color:transparent;-webkit-text-fill-color:transparent}
+  .date-input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+  .date-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%);display:flex;pointer-events:none;color:var(--faint)}
+
+  .fhelp{margin-top:9px;font-size:11.5px;line-height:1.62;color:var(--muted);letter-spacing:-.012em;word-break:keep-all}
+  .fhelp b{color:var(--ink-2);font-weight:600}
+  .fhelp.has-toggle{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .fhelp.has-toggle > span{min-width:0}
+
+  /* 인앱 뷰어(달력이 안 열리는 환경) 대비 직접 입력 */
+  .manual-toggle{
+    flex:0 0 auto;appearance:none;-webkit-appearance:none;border:0;background:transparent;
+    margin:0;padding:2px 0 2px 6px;font-family:inherit;
+    font-size:11px;font-weight:600;line-height:1.4;letter-spacing:-.01em;
+    color:var(--accent);cursor:pointer;border-radius:6px;
+    text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;
+    text-decoration-color:rgba(99,71,229,.35);
+  }
+  .manual-toggle:hover{color:var(--accent-deep);text-decoration-color:currentColor}
+  .manual-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .manual-toggle[aria-expanded="true"]{color:var(--accent-deep);text-decoration-color:currentColor}
+  .manual{margin-top:8px;animation:noteIn .3s var(--ease)}
+  .manual-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+  .manual-cell{position:relative;display:block}
+  .manual-input{
+    width:100%;height:46px;border:1px solid var(--line-2);border-radius:var(--r-sm);
+    background:var(--card);color:var(--ink);font-family:inherit;
+    font-size:16px;font-weight:600;letter-spacing:-.01em;text-align:center;
+    padding:0 22px 0 8px;outline:none;font-variant-numeric:tabular-nums;
+    -webkit-appearance:none;appearance:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .manual-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .manual-input::placeholder{color:var(--faint);font-size:11.5px;font-weight:500;letter-spacing:.02em}
+  .manual-input.is-invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(198,40,40,.08)}
+  .manual-cell > span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:500;color:var(--muted);pointer-events:none}
+  .manual-msg{margin-top:6px;font-size:10.5px;line-height:1.5;color:var(--red);letter-spacing:-.01em;word-break:keep-all}
+  .grid-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field-unit{position:relative}
+  .num-input{
+    width:100%;height:56px;border:1px solid var(--line-2);border-radius:var(--r-md);
+    background:var(--card);color:var(--ink);font-family:inherit;
+    font-size:24px;font-weight:600;letter-spacing:-.04em;
+    padding:0 34px 0 16px;outline:none;font-variant-numeric:tabular-nums;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .num-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field-unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:500;color:var(--muted);pointer-events:none}
+  .note{
+    margin-top:12px;padding:11px 13px;
+    border:1px solid var(--accent-line);border-radius:var(--r-sm);background:var(--accent-soft);
+    font-size:12px;line-height:1.7;color:var(--ink-2);letter-spacing:-.014em;word-break:keep-all;
+    animation:noteIn .35s var(--ease);
+  }
+  .note b{font-weight:600;color:var(--ink)}
+  .note--plain{
+    border:0;background:transparent;padding:0;color:var(--muted);
+    font-size:11.5px;margin-top:10px;
+  }
+  @keyframes noteIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+  /* ---------- result poster ---------- */
+  .poster{
+    margin:34px 0 0;
+    padding:24px 20px 26px;
+    background:var(--poster);
+    border:1px solid var(--line);
+    border-radius:var(--r-lg);
+  }
+  .p-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .p-head .kicker{font-size:10px}
+  .status{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:-.018em;text-align:right}
+  .status .dot{width:5px;height:5px;background:var(--accent);flex:0 0 auto;border-radius:50%}
+  .status.past{color:var(--muted)}
+  .status.past .dot{background:var(--faint)}
+  .status-desc{margin-top:8px;font-size:11.5px;line-height:1.62;color:var(--muted);letter-spacing:-.014em;word-break:keep-all}
+
+  .ga{margin-top:22px}
+  .ga-k{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.06em}
+  .ga-v{
+    margin-top:6px;
+    font-size:clamp(52px,15.4vw,68px);font-weight:600;line-height:1;letter-spacing:-.06em;
+    color:var(--ink);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+    white-space:nowrap;
+  }
+  .ga-v .u{font-size:1em;font-weight:600;color:inherit;letter-spacing:inherit;margin-left:0}
+  .ga-v .out{font-size:.24em;font-weight:600;color:var(--faint);letter-spacing:-.01em;vertical-align:.5em;margin-left:.2em}
+  .ga-date{margin-top:10px;font-size:11px;color:var(--muted);letter-spacing:-.01em}
+
+  .dd{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;padding-top:18px;border-top:1px solid var(--line-2)}
+  .dd-i{min-width:0;padding-right:14px}
+  .dd-i + .dd-i{padding-right:0;padding-left:18px;border-left:1px solid var(--line-2)}
+  .dd-k{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.02em;line-height:1.45;word-break:keep-all}
+  .dd-v{
+    margin-top:7px;font-size:clamp(28px,8vw,36px);font-weight:600;line-height:1.1;letter-spacing:-.055em;
+    color:var(--ink);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+  }
+  .dd-i.key .dd-k{color:var(--accent)}
+  .dd-i.key .dd-v{color:var(--accent)}
+  .dd-i.key .dd-v.past{color:var(--muted)}
+  .dd-i.key:has(.dd-v.past) .dd-k{color:var(--muted)}
+  .dd-v.past{color:var(--muted)}
+  .dd-date{margin-top:6px;font-size:10.5px;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
+
+  /* gauge */
+  .gauge{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-2)}
+  .g-labels{position:relative;height:14px;margin-bottom:9px;font-size:9.5px;font-weight:600;color:var(--faint);letter-spacing:.02em}
+  .g-labels span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .g-labels .l22{color:var(--accent);font-weight:700}
+  .g-track{position:relative;height:3px;background:rgba(24,22,34,.12);border-radius:999px}
+  .g-fill{position:absolute;left:0;top:0;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .6s var(--ease)}
+  .g-tick{position:absolute;top:-3px;width:1px;height:9px;background:rgba(24,22,34,.18);border-radius:1px}
+  .g-tick.t22{top:-5px;width:2px;height:13px;background:var(--accent);border-radius:1px}
+  .g-dot{
+    position:absolute;top:50%;width:10px;height:10px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 0 3px var(--poster);
+    transform:translate(-50%,-50%);transition:left .6s var(--ease);
+  }
+  .g-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;font-weight:600;color:var(--faint);letter-spacing:.02em}
+
+  .rows{margin-top:18px}
+  .r{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line-2)}
+  .r-k{display:block;font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:-.018em}
+  .r-date{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);letter-spacing:-.01em}
+  .r-v{flex:0 0 auto;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.04em;padding-top:1px}
+  .r-v.past{color:var(--muted);font-weight:500}
+  .r-note{margin-top:14px;font-size:11px;line-height:1.65;color:var(--muted);letter-spacing:-.012em;word-break:keep-all}
+  .warn{
+    margin-top:12px;padding:10px 12px;
+    border:1px solid rgba(198,40,40,.18);border-radius:var(--r-sm);background:rgba(198,40,40,.055);
+    font-size:11.5px;line-height:1.6;color:var(--red);letter-spacing:-.012em;word-break:keep-all;
+  }
+  .example-note{margin-top:11px;font-size:10.5px;color:var(--muted);letter-spacing:-.012em}
+
+  /* ---------- cta ---------- */
+  .save{margin-top:24px}
+  .cta{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;height:54px;appearance:none;border:0;border-radius:var(--r-md);
+    background:var(--accent);color:var(--on-accent);
+    font-size:14.5px;font-weight:600;letter-spacing:-.02em;cursor:pointer;
+    transition:background .2s var(--ease),transform .14s var(--ease);
+  }
+  @media (hover:hover){.cta:hover{background:var(--accent-deep)}}
+  .cta:active{transform:scale(.994)}
+  .cta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .cta svg{opacity:.8}
+  .cta-kakao{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;height:50px;margin-top:9px;
+    border:1.5px solid var(--accent);border-radius:var(--r-md);
+    background:var(--card);color:var(--accent);
+    font-size:13.5px;font-weight:600;letter-spacing:-.022em;
+    text-decoration:none;cursor:pointer;
+    transition:background .2s var(--ease),transform .14s var(--ease);
+  }
+  @media (hover:hover){.cta-kakao:hover{background:var(--accent-tint);border-color:var(--accent-deep);color:var(--accent-deep)}}
+  .cta-kakao:active{transform:scale(.994)}
+  .cta-kakao:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .cta-kakao svg{flex:0 0 auto;opacity:.95}
+  .signature{margin-top:12px;font-size:10.5px;line-height:1.7;color:var(--muted);letter-spacing:-.01em}
+  .signature b{color:var(--ink-2);font-weight:600}
+
+  /* ---------- sections ---------- */
+  .sec{
+    margin-top:16px;padding:20px 18px 16px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-sec);
+  }
+  .save + .sec{margin-top:44px}
+  .sec-h{display:flex;align-items:baseline;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+  .sec-h .no{font-size:10px;font-weight:600;color:var(--accent);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+  .sec-h .t{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.04em}
+  .sec-sub{margin-top:10px;font-size:11.5px;line-height:1.65;color:var(--muted);letter-spacing:-.014em;word-break:keep-all}
+
+  /* timeline */
+  .tl{margin-top:2px}
+  .tl li{display:grid;grid-template-columns:56px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .tl li:last-child{border-bottom:0;padding-bottom:2px}
+  .tl-week{
+    display:inline-flex;align-items:center;justify-content:center;align-self:start;
+    margin-top:1px;padding:3px 0;border-radius:8px;background:var(--accent-soft);
+    font-size:9.5px;font-weight:600;color:var(--accent);letter-spacing:.02em;line-height:1.5;
+    white-space:nowrap;
+  }
+  .tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .tl-title{font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:-.028em;line-height:1.35}
+  .tl-dd{flex:0 0 auto;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .tl-meta{margin-top:3px;font-size:11px;line-height:1.6;color:var(--muted);letter-spacing:-.012em;word-break:keep-all}
+  .tl li.key .tl-week{background:var(--accent);color:var(--on-accent)}
+  .tl li.key .tl-title{font-weight:700}
+  .tl li.key .tl-dd{color:var(--accent)}
+  .tl li.done:not(.key) .tl-week{background:rgba(24,22,34,.05);color:var(--faint)}
+  .tl li.done .tl-title{color:var(--muted)}
+  .tl li.done .tl-meta{color:var(--faint)}
+
+  /* checklist */
+  .checks{margin-top:2px}
+  .chk{
+    display:flex;align-items:center;gap:13px;width:100%;
+    appearance:none;border:0;background:transparent;
+    padding:14px 0;text-align:left;cursor:pointer;
+  }
+  .chk + .chk{border-top:1px solid var(--line)}
+  .chk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+  .chk .box{
+    flex:0 0 auto;width:18px;height:18px;border:1px solid var(--line-2);border-radius:6px;
+    position:relative;background:var(--card);
+    transition:background .18s var(--ease),border-color .18s var(--ease);
+  }
+  .chk .box::after{
+    content:"";position:absolute;left:5.5px;top:2.5px;width:4px;height:8px;
+    border:1.5px solid var(--on-accent);border-top:0;border-left:0;
+    transform:rotate(42deg) scale(.4);opacity:0;
+    transition:opacity .18s var(--ease),transform .22s var(--ease);
+  }
+  .chk[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+  .chk[aria-pressed="true"] .box::after{opacity:1;transform:rotate(42deg) scale(1)}
+  .chk .t{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:-.024em}
+  .chk .s{margin-left:auto;flex:0 0 auto;font-size:10px;color:var(--muted);letter-spacing:-.01em;padding-left:8px}
+  .chk[aria-pressed="true"] .t{color:var(--muted)}
+
+  /* faq */
+  .faq{border-bottom:1px solid var(--line)}
+  .faq-list .faq:last-child{border-bottom:0}
+  .faq summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:15px 0;font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.026em;line-height:1.5;word-break:keep-all;
+    transition:color .18s;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{
+    content:"";flex:0 0 auto;width:22px;height:22px;
+    border-radius:50%;background-color:var(--accent-soft);
+    background-image:
+      linear-gradient(var(--accent),var(--accent)),
+      linear-gradient(var(--accent),var(--accent));
+    background-position:center,center;
+    background-size:9px 1px,1px 9px;
+    background-repeat:no-repeat;
+    transition:transform .3s var(--ease),background-color .2s var(--ease);
+  }
+  .faq[open] summary::after{transform:rotate(45deg);background-color:var(--accent-line)}
+  .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+  @media (hover:hover){.faq summary:hover{color:var(--accent)}}
+  .faq-a{padding:0 30px 16px 0;font-size:11.5px;line-height:1.75;color:var(--muted);letter-spacing:-.012em;word-break:keep-all;animation:noteIn .3s var(--ease)}
+  .faq-a b{color:var(--ink-2);font-weight:600}
+
+  /* notice */
+  .notice{
+    margin-top:16px;padding:20px 18px 18px;
+    background:var(--band);border:1px solid var(--line);border-radius:var(--r-sec);
+  }
+  .notice h2{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--ink)}
+  .notice dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin-top:12px;font-size:11px;letter-spacing:-.01em}
+  .notice dt{color:var(--muted);font-weight:400}
+  .notice dd{color:var(--ink-2);font-weight:500;word-break:keep-all}
+  .notice .req{
+    margin-top:14px;padding:12px 14px;
+    border:1px solid rgba(198,40,40,.18);border-radius:var(--r-sm);background:#FBEEEE;
+    color:var(--red);font-size:11px;font-weight:700;line-height:1.65;letter-spacing:-.012em;word-break:keep-all;
+  }
+  .notice ul{margin-top:14px;font-size:10px;line-height:1.8;color:var(--muted);letter-spacing:-.008em}
+  .notice li{position:relative;padding-left:9px;word-break:keep-all}
+  .notice li + li{margin-top:4px}
+  .notice li::before{content:"";position:absolute;left:0;top:8px;width:3px;height:3px;border-radius:50%;background:var(--faint)}
+  .notice .disc{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2);font-size:10px;line-height:1.75;color:var(--faint);letter-spacing:-.008em;word-break:keep-all}
+  footer{margin-top:22px;font-size:9.5px;color:var(--faint);letter-spacing:-.008em;line-height:1.7}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);
+    background:var(--ink);color:var(--on-accent);
+    font-size:12px;font-weight:600;letter-spacing:-.01em;
+    padding:12px 20px;border-radius:12px;
+    width:max-content;max-width:calc(100vw - 32px);
+    line-height:1.5;text-align:center;white-space:normal;word-break:keep-all;
+    opacity:0;pointer-events:none;z-index:60;
+    transition:opacity .24s var(--ease),transform .24s var(--ease);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:768px){
+    :root{--col:660px;--pad:28px}
+    .appbar-in{height:58px}
+    .hero{padding-top:54px}
+    h1{font-size:48px;letter-spacing:-.052em}
+    .lead{font-size:14.5px}
+    .calc{margin-top:40px}
+    .field + .field{margin-top:26px}
+    .seg button{height:46px;font-size:13.5px}
+    .seg-3 button{font-size:12px}
+    .date-echo{height:60px;font-size:23px}
+    .num-input{height:60px;font-size:26px}
+    .poster{margin-top:42px;padding:28px 26px 30px}
+    .ga-v{font-size:76px}
+    .dd-v{font-size:38px}
+    .sec{margin-top:18px;padding:24px 22px 20px}
+    .save + .sec{margin-top:56px}
+    .sec-h .t{font-size:19px}
+    .tl li{grid-template-columns:62px 1fr;padding:15px 0}
+    .tl-title{font-size:14.5px}
+    .chk .t{font-size:13.5px}
+    .faq summary{font-size:13.5px;padding:17px 0}
+    .notice{padding:24px 22px 22px}
+  }
+  @media (min-width:1100px){
+    :root{--col:700px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <span class="brand"><span class="mark" aria-hidden="true"></span>한경묵 <span class="role">설계사</span></span>
+    <span class="specialty">태아보험 · 어린이보험</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="page-h">
+    <p class="kicker">임신 16주 · 22주 기준</p>
+    <h1 id="page-h">태아보험<br><em>기준일</em> 계산기</h1>
+    <p class="lead">출산 예정일·생리 시작일·지금 주수 중 <b>하나만</b> 넣으면 16주와 22주 날짜가 바로 나와요.</p>
+  </section>
+
+  <!-- ================= CALCULATOR ================= -->
+  <section class="calc" id="calc" aria-label="일정 계산하기">
+
+    <div class="tabs" id="calcTabs" role="tablist" aria-label="계산 방식">
+      <span class="tab-line" id="tabLine" aria-hidden="true"></span>
+      <button type="button" role="tab" id="tab-edd" aria-selected="true" aria-controls="pane-edd" data-tab="edd">출산 예정일</button>
+      <button type="button" role="tab" id="tab-lmp" aria-selected="false" aria-controls="pane-lmp" data-tab="lmp" tabindex="-1">생리 시작일</button>
+      <button type="button" role="tab" id="tab-weeks" aria-selected="false" aria-controls="pane-weeks" data-tab="weeks" tabindex="-1">지금 주수</button>
+    </div>
+
+    <div class="pane" id="pane-edd" role="tabpanel" aria-labelledby="tab-edd">
+      <div class="date-field">
+        <label class="sr-only" for="eddInput">출산 예정일</label>
+        <input class="date-input" type="date" id="eddInput" inputmode="numeric">
+        <span class="date-echo is-empty" id="eddEcho" aria-hidden="true">날짜를 선택해 주세요</span>
+        <span class="date-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </div>
+      <p class="fhelp has-toggle"><span>산부인과에서 알려준 예정일이에요.</span><button type="button" class="manual-toggle" id="eddManualToggle" aria-expanded="false" aria-controls="eddManual">직접 입력</button></p>
+      <div class="manual" id="eddManual" hidden>
+        <div class="manual-grid" role="group" aria-label="출산 예정일 직접 입력">
+          <span class="manual-cell"><input class="manual-input" id="eddY" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="YYYY" aria-label="출산 예정일 연도"><span>년</span></span>
+          <span class="manual-cell"><input class="manual-input" id="eddM" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="MM" aria-label="출산 예정일 월"><span>월</span></span>
+          <span class="manual-cell"><input class="manual-input" id="eddD" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="DD" aria-label="출산 예정일 일"><span>일</span></span>
+        </div>
+        <p class="manual-msg" id="eddManualMsg" hidden>없는 날짜예요. 다시 확인해 주세요.</p>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-lmp" role="tabpanel" aria-labelledby="tab-lmp" hidden>
+      <div class="date-field">
+        <label class="sr-only" for="lmpInput">마지막 생리 시작일</label>
+        <input class="date-input" type="date" id="lmpInput" inputmode="numeric">
+        <span class="date-echo is-empty" id="lmpEcho" aria-hidden="true">날짜를 선택해 주세요</span>
+        <span class="date-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </div>
+      <p class="fhelp has-toggle"><span>시작일부터 280일(40주) 뒤가 예정일이에요.</span><button type="button" class="manual-toggle" id="lmpManualToggle" aria-expanded="false" aria-controls="lmpManual">직접 입력</button></p>
+      <div class="manual" id="lmpManual" hidden>
+        <div class="manual-grid" role="group" aria-label="생리 시작일 직접 입력">
+          <span class="manual-cell"><input class="manual-input" id="lmpY" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="YYYY" aria-label="생리 시작일 연도"><span>년</span></span>
+          <span class="manual-cell"><input class="manual-input" id="lmpM" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="MM" aria-label="생리 시작일 월"><span>월</span></span>
+          <span class="manual-cell"><input class="manual-input" id="lmpD" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="DD" aria-label="생리 시작일 일"><span>일</span></span>
+        </div>
+        <p class="manual-msg" id="lmpManualMsg" hidden>없는 날짜예요. 다시 확인해 주세요.</p>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-weeks" role="tabpanel" aria-labelledby="tab-weeks" hidden>
+      <div class="grid-two">
+        <div class="field-unit">
+          <label class="sr-only" for="weekInput">주</label>
+          <input class="num-input" type="number" id="weekInput" min="0" max="42" step="1" inputmode="numeric" value="14">
+          <span>주</span>
+        </div>
+        <div class="field-unit">
+          <label class="sr-only" for="dayInput">일</label>
+          <input class="num-input" type="number" id="dayInput" min="0" max="6" step="1" inputmode="numeric" value="0">
+          <span>일</span>
+        </div>
+      </div>
+      <p class="fhelp">오늘 주수를 넣으면 40주 0일이 되는 날을 거꾸로 계산해요.</p>
+    </div>
+
+    <div class="field" style="margin-top:28px">
+      <span class="flabel" id="babiesLabel">태아 수</span>
+      <div class="seg seg-2" role="group" aria-labelledby="babiesLabel" data-seg>
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button type="button" id="btn-single" aria-pressed="true">단태아</button>
+        <button type="button" id="btn-twins" aria-pressed="false">쌍둥이</button>
+      </div>
+    </div>
+
+    <div class="field" id="twinTypeRow" hidden>
+      <span class="flabel" id="twinTypeLabel">쌍둥이 유형</span>
+      <div class="seg seg-3" role="group" aria-labelledby="twinTypeLabel" data-seg>
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button type="button" id="btn-type-unknown" aria-pressed="true">아직 몰라요</button>
+        <button type="button" id="btn-type-dcda" aria-pressed="false">2융모막 2양막</button>
+        <button type="button" id="btn-type-mcda" aria-pressed="false">1융모막</button>
+      </div>
+      <p class="note" id="twinNote">병원 초음파에서 융모막·양막 개수를 확인하시면 가입 가능 기준을 정확히 안내해 드릴 수 있어요.</p>
+      <p class="note note--plain" id="multiNote">쌍둥이는 아이마다 각각 가입하며, 자세한 준비 서류는 상담 시 안내해 드려요.</p>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="poster" id="result" aria-live="polite" aria-label="계산 결과">
+    <div class="p-head">
+      <p class="kicker">계산 결과</p>
+      <p class="status" id="statusLine"><span class="dot" aria-hidden="true"></span><span id="statusText">계산 중</span></p>
+    </div>
+    <p class="status-desc" id="statusDesc"></p>
+
+    <div class="ga">
+      <p class="ga-k">오늘 임신 주수</p>
+      <p class="ga-v num" id="gaValue">14<span class="u">주</span> 0<span class="u">일</span></p>
+      <p class="ga-date" id="gaDate"></p>
+    </div>
+
+    <div class="dd">
+      <div class="dd-i">
+        <p class="dd-k">16주 0일 · 권장 확인</p>
+        <p class="dd-v num" id="d16">D-14</p>
+        <p class="dd-date" id="d16Date"></p>
+      </div>
+      <div class="dd-i key">
+        <p class="dd-k">22주 0일 · 태아 특약 기준일</p>
+        <p class="dd-v num" id="d22">D-56</p>
+        <p class="dd-date" id="d22Date"></p>
+      </div>
+    </div>
+
+    <div class="gauge">
+      <div class="g-labels" aria-hidden="true">
+        <span style="left:40%">16주</span>
+        <span class="l22" style="left:55%">22주</span>
+        <span id="gl37" style="left:92.5%" hidden>37주</span>
+      </div>
+      <div class="g-track" id="gTrack" role="img" aria-label="임신 0주부터 40주까지의 진행 위치와 16주·22주 기준선">
+        <span class="g-fill" id="barFill"></span>
+        <span class="g-tick" style="left:40%"></span>
+        <span class="g-tick t22" style="left:55%"></span>
+        <span class="g-tick" id="mark37" style="left:92.5%" hidden></span>
+        <span class="g-dot" id="barDot"></span>
+      </div>
+      <div class="g-foot"><span>0주</span><span>40주</span></div>
+    </div>
+
+    <div class="rows">
+      <div class="r" id="row37" hidden>
+        <div>
+          <span class="r-k">37주 0일 · 분만 시기 참고</span>
+          <span class="r-date" id="d37Date"></span>
+        </div>
+        <span class="r-v num" id="d37">D-140</span>
+      </div>
+      <div class="r">
+        <div>
+          <span class="r-k">출산 예정일 · 40주 0일</span>
+          <span class="r-date" id="d40Date"></span>
+        </div>
+        <span class="r-v num" id="d40">D-182</span>
+      </div>
+    </div>
+
+    <p class="r-note" id="resultNote" hidden>쌍둥이는 서류 확인과 심사에 시간이 걸릴 수 있어요.</p>
+    <p class="warn" id="warn" hidden></p>
+  </section>
+  <p class="example-note" id="exampleNote">오늘 날짜로 계산한 예시예요. 날짜를 넣으면 바로 바뀌어요.</p>
+
+  <!-- ================= COPY ================= -->
+  <section class="save" id="save" aria-label="결과 저장">
+    <button type="button" class="cta" id="copyBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.6" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 5.5H6.1A1.6 1.6 0 0 0 4.5 7.1v9.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      내 결과 복사하기
+    </button>
+    <a class="cta-kakao" id="kakaoBtn" href="https://open.kakao.com/o/sbsdER4h" target="_blank" rel="noopener noreferrer">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12.4c0 3.6-3.6 6.5-8 6.5-1.03 0-2.03-.15-2.94-.42L4.6 20l1.32-3.25C4.72 15.5 4 14.03 4 12.4c0-3.6 3.58-6.5 8-6.5s8 2.9 8 6.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      카톡으로 결과 보내기
+    </a>
+    <p class="signature"><b>한경묵</b> · 태아보험·어린이보험 설계사 · Threads <b>@insu.law_muks</b></p>
+  </section>
+
+  <!-- ================= TIMELINE ================= -->
+  <section class="sec" aria-labelledby="tl-h">
+    <h2 class="sec-h" id="tl-h"><span class="no">01</span><span class="t">산전검사 일정</span></h2>
+    <p class="sec-sub">검사 시기는 병원과 산모 상태에 따라 달라질 수 있어요.</p>
+    <ul class="tl" id="timeline"></ul>
+  </section>
+
+  <!-- ================= CHECKLIST ================= -->
+  <section class="sec" aria-labelledby="chk-h">
+    <h2 class="sec-h" id="chk-h"><span class="no">02</span><span class="t">상담 전 간단 체크</span></h2>
+    <div class="checks" id="checks">
+      <button type="button" class="chk" aria-pressed="false">
+        <span class="box" aria-hidden="true"></span>
+        <span class="t">산모수첩 · 임신확인서</span>
+        <span class="s">예정일 · 주수</span>
+      </button>
+      <button type="button" class="chk" aria-pressed="false">
+        <span class="box" aria-hidden="true"></span>
+        <span class="t">최근 초음파 결과</span>
+        <span class="s">아기 상태</span>
+      </button>
+      <button type="button" class="chk" aria-pressed="false">
+        <span class="box" aria-hidden="true"></span>
+        <span class="t">산전검사 결과</span>
+        <span class="s">받았는지</span>
+      </button>
+      <button type="button" class="chk" data-when="multi" aria-pressed="false" hidden>
+        <span class="box" aria-hidden="true"></span>
+        <span class="t">융모막 · 양막 개수</span>
+        <span class="s">쌍둥이</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="sec" aria-labelledby="faq-h">
+    <h2 class="sec-h" id="faq-h"><span class="no">03</span><span class="t">자주 묻는 질문</span></h2>
+    <div class="faq-list">
+      <details class="faq">
+        <summary>쌍둥이는 따로 가입하나요?</summary>
+        <div class="faq-a"><p>네, <b>아이마다 각각</b> 심사받아요. 두 아이를 한 계약으로 함께 보장하는 상품은 없어요.</p></div>
+      </details>
+      <details class="faq">
+        <summary>22주가 지나면 어떻게 하나요?</summary>
+        <div class="faq-a"><p>태아 특약은 임신 중에만 가입할 수 있어요. 출생 후에는 어린이보험으로 조건에 따라 검토할 수 있어요.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= NOTICE ================= -->
+  <section class="notice" aria-labelledby="notice-h">
+    <h2 id="notice-h">광고심의 필수안내사항</h2>
+    <dl>
+      <dt>담당자</dt><dd>한경묵 설계사</dd>
+      <dt>소속</dt><dd>(주)프라임에셋</dd>
+      <dt>심의필</dt><dd>프라임에셋 심의필 제2026-12-6689호 (2026.12.14~2027.12.13)</dd>
+    </dl>
+    <p class="req">태아보험은 태아 시기에 가입하는 어린이 보험이며, 출생 이후부터 보장됩니다.</p>
+    <ul>
+      <li>설계사 한경묵 (손·생보 협회 등록번호 20250820005328)</li>
+      <li>본 광고는 광고심의기준을 준수하였으며, 유효기간은 심의일로부터 1년입니다.</li>
+      <li>승환계약 안내 · 보험계약자가 기존 보험계약을 해지하고 새로운 보험계약을 체결하는 과정에서 ① 질병이력, 연령증가 등으로 가입이 거절되거나 보험료가 인상될 수 있습니다. ② 가입 상품에 따라 새로운 면책기간 적용 및 보장 제한 등 기타 불이익이 발생할 수 있습니다.</li>
+      <li>본 내용은 모집종사자 개인의 의견이며, 계약 체결에 따른 이익 또는 손실은 보험계약자 및 피보험자에게 귀속됩니다.</li>
+      <li>보험사 및 상품별로 상이할 수 있으므로, 관련한 세부사항은 반드시 해당 약관을 참조하시기 바랍니다.</li>
+      <li>보험회사 상품별, 성별, 연령, 직업 등에 따라 가입 가능한 담보와 가입금액, 보험료 등은 달라질 수 있습니다.</li>
+      <li>중도해지 시 납입한 보험료보다 환급금이 적거나 없을 수 있습니다.</li>
+    </ul>
+    <p class="disc">이 계산기는 임신 40주 0일을 출산 예정일로 보고, 태아 특약 기준일을 임신 22주 0일로 두고 계산한 참고용 도구입니다. 16주 0일은 서류와 인수 기준을 미리 확인해 두기 위한 시점으로 표시한 것이며, 가입 가능 시점을 뜻하지 않습니다. 보험사와 상품마다 가입 가능한 주수(22주 6일까지 접수하는 곳도 있습니다)와 심사 기준이 다르므로, 정확한 가입 가능 여부는 가입하려는 보험사의 약관과 설계사 확인이 필요합니다. 산전검사 시기는 병원과 산모 상태에 따라 달라질 수 있으며, 의료적인 판단을 대신하지 않습니다.</p>
+  </section>
+
+  <footer>
+    © 2026 한경묵 · (주)프라임에셋<br>본 페이지는 일정 계산 참고용으로 제작되었습니다.
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DAY = 86400000;
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+  var GESTATION_DAYS = 280;   // 40주 0일
+  var KEY_WEEK_DAYS = 154;    // 22주 0일
+  var GUIDE_WEEK_DAYS = 112;  // 16주 0일 (권장 확인)
+  var TWIN_WEEK_DAYS = 259;   // 37주 0일 (분만 시기 참고)
+
+  function dayNumberFromLocalToday() {
+    var n = new Date();
+    return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / DAY);
+  }
+  var TODAY = dayNumberFromLocalToday();
+
+  function parts(day) {
+    var d = new Date(day * DAY);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() };
+  }
+  function fmtLong(day) {
+    var p = parts(day);
+    return p.y + "년 " + p.m + "월 " + p.d + "일 (" + WD[p.w] + ")";
+  }
+  function fmtShort(day) {
+    var p = parts(day);
+    return p.m + "월 " + p.d + "일 (" + WD[p.w] + ")";
+  }
+  function fmtDate(day) {
+    var p = parts(day);
+    return p.y + "년 " + p.m + "월 " + p.d + "일";
+  }
+  function fmtISO(day) {
+    var p = parts(day);
+    return p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+  }
+  function parseISO(value) {
+    if (!value) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (!mo || mo > 12 || !d || d > 31) return null;
+    var t = Date.UTC(y, mo - 1, d);
+    var back = new Date(t);
+    if (back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) return null;
+    return Math.round(t / DAY);
+  }
+  function dd(day) {
+    var n = day - TODAY;
+    if (n === 0) return "D-DAY";
+    return n > 0 ? "D-" + n : "D+" + (-n);
+  }
+  function gaText(gaDays) {
+    var safe = Math.max(gaDays, 0);
+    return Math.floor(safe / 7) + "주 " + (safe % 7) + "일";
+  }
+  function gaHTML(gaDays) {
+    var safe = Math.max(gaDays, 0);
+    return Math.floor(safe / 7) + '<span class="u">주</span> ' + (safe % 7) + '<span class="u">일</span>';
+  }
+
+  var BABY_LABEL = { single: "단태아", twins: "쌍둥이" };
+  var TYPE_LABEL = { unknown: "아직 몰라요", dcda: "2융모막 2양막", mcda: "1융모막" };
+  var TWIN_NOTE = {
+    unknown: "병원 초음파에서 융모막·양막 개수를 확인하시면 가입 가능 기준을 정확히 안내해 드릴 수 있어요.",
+    dcda: "태아마다 따로 가입 심사를 진행해요. 보통 16주~20주 전후로 서류 확인 후 준비합니다.",
+    mcda: "태반을 공유하는 형태라 보험사마다 인수 기준이 달라요. 상담으로 가능 여부를 먼저 확인해 드려요."
+  };
+
+  var state = {
+    tab: "edd",
+    edd: TODAY + 182,
+    babies: "single",
+    twinType: "unknown",
+    edited: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var tabs = [$("tab-edd"), $("tab-lmp"), $("tab-weeks")];
+  var panes = { edd: $("pane-edd"), lmp: $("pane-lmp"), weeks: $("pane-weeks") };
+  var eddInput = $("eddInput"), lmpInput = $("lmpInput");
+  var weekInput = $("weekInput"), dayInput = $("dayInput");
+  var calcTabs = $("calcTabs"), tabLine = $("tabLine");
+
+  var dateFields = [
+    {
+      input: eddInput, echo: $("eddEcho"),
+      toggle: $("eddManualToggle"), box: $("eddManual"), msg: $("eddManualMsg"),
+      manual: { y: $("eddY"), m: $("eddM"), d: $("eddD") },
+      apply: function (v) { state.edd = v; }
+    },
+    {
+      input: lmpInput, echo: $("lmpEcho"),
+      toggle: $("lmpManualToggle"), box: $("lmpManual"), msg: $("lmpManualMsg"),
+      manual: { y: $("lmpY"), m: $("lmpM"), d: $("lmpD") },
+      apply: function (v) { state.edd = v + GESTATION_DAYS; }
+    }
+  ];
+  function refreshEcho(field) {
+    var v = parseISO(field.input.value);
+    if (v === null) {
+      field.echo.textContent = "날짜를 선택해 주세요";
+      field.echo.classList.add("is-empty");
+    } else {
+      field.echo.textContent = fmtLong(v);
+      field.echo.classList.remove("is-empty");
+    }
+  }
+  function refreshAllEchoes() { dateFields.forEach(refreshEcho); }
+  function pad2(n) { var s = String(n); return s.length < 2 ? "0" + s : s; }
+
+  function clearInvalid(field) {
+    [field.manual.y, field.manual.m, field.manual.d].forEach(function (el) {
+      el.classList.remove("is-invalid");
+      el.removeAttribute("aria-invalid");
+    });
+    if (field.msg) field.msg.hidden = true;
+  }
+
+  /* 기기 달력(네이티브 피커) 값 → state.
+     iOS 네이티브 피커는 input 없이 change만 발생시키는 경우가 많아 두 이벤트를 모두 받는다. */
+  function handleDateChange(field) {
+    var v = parseISO(field.input.value);
+    syncManual(field);
+    refreshAllEchoes();
+    if (v === null) return;
+    field.apply(v);
+    markEdited();
+    render();
+  }
+
+  function syncManual(field) {
+    var v = parseISO(field.input.value);
+    var m = field.manual;
+    clearInvalid(field);
+    if (v === null) { m.y.value = ""; m.m.value = ""; m.d.value = ""; return; }
+    var p = parts(v);
+    m.y.value = String(p.y);
+    m.m.value = pad2(p.m);
+    m.d.value = pad2(p.d);
+  }
+  function refreshAllManuals() { dateFields.forEach(syncManual); }
+
+  /* 직접 입력(연·월·일) → state. 인앱 뷰어에서 달력이 안 열려도 숫자로 고칠 수 있다. */
+  function applyManual(field) {
+    var m = field.manual;
+    var y = m.y.value, mo = m.m.value, d = m.d.value;
+    if (y.length !== 4 || !mo || !d) { clearInvalid(field); return; }
+    var iso = y + "-" + pad2(mo) + "-" + pad2(d);
+    var v = parseISO(iso);
+    if (v === null) {
+      [m.y, m.m, m.d].forEach(function (el) {
+        el.classList.add("is-invalid");
+        el.setAttribute("aria-invalid", "true");
+      });
+      if (field.msg) field.msg.hidden = false;
+      return;
+    }
+    clearInvalid(field);
+    field.input.value = iso;
+    field.apply(v);
+    refreshAllEchoes();
+    markEdited();
+    render();
+  }
+
+  function setManualOpen(field, open) {
+    field.box.hidden = !open;
+    field.toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    field.toggle.textContent = open ? "닫기" : "직접 입력";
+    if (open) {
+      syncManual(field);
+      try { field.manual.y.focus(); } catch (e) {}
+    }
+  }
+
+  dateFields.forEach(function (field) {
+    field.input.addEventListener("input", function () { handleDateChange(field); });
+    field.input.addEventListener("change", function () { handleDateChange(field); });
+    field.input.addEventListener("click", function () {
+      /* iOS Safari는 탭만으로 네이티브 피커가 열린다. showPicker()는 데스크톱에서만 쓴다. */
+      if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+      if (typeof field.input.showPicker === "function") {
+        try { field.input.showPicker(); } catch (e) {}
+      }
+    });
+    field.toggle.addEventListener("click", function () {
+      setManualOpen(field, field.box.hidden);
+    });
+    ["y", "m", "d"].forEach(function (k) {
+      var el = field.manual[k];
+      el.addEventListener("input", function () {
+        var digits = el.value.replace(/[^0-9]/g, "");
+        if (el.value !== digits) el.value = digits;
+        applyManual(field);
+        if (k === "y" && digits.length === 4) { try { field.manual.m.focus(); } catch (e) {} }
+      });
+      el.addEventListener("blur", function () {
+        if (k !== "y" && /^\d$/.test(el.value)) el.value = pad2(el.value);
+        applyManual(field);
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { setManualOpen(field, false); try { field.toggle.focus(); } catch (e2) {} }
+        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+      });
+    });
+  });
+
+  function gaFromEdd(edd) { return GESTATION_DAYS - (edd - TODAY); }
+  function isMulti() { return state.babies !== "single"; }
+
+  function visibleTabs() { return tabs.filter(function (t) { return !t.hidden; }); }
+
+  /* ---------- sliding indicators ---------- */
+  var painters = [];
+  function bindPill(container, activeSelector) {
+    var pill = container.querySelector(".seg-pill");
+    if (!pill) return;
+    function paint() {
+      var active = container.querySelector(activeSelector);
+      if (!active || active.hidden || !active.offsetWidth) { pill.style.opacity = "0"; return; }
+      pill.style.opacity = "1";
+      pill.style.width = active.offsetWidth + "px";
+      pill.style.height = active.offsetHeight + "px";
+      pill.style.transform = "translate(" + active.offsetLeft + "px," + active.offsetTop + "px)";
+    }
+    painters.push(paint);
+    paint();
+  }
+  function paintTabLine() {
+    var active = calcTabs.querySelector('[aria-selected="true"]');
+    if (!active || !active.offsetWidth) { tabLine.style.opacity = "0"; return; }
+    tabLine.style.opacity = "1";
+    tabLine.style.width = active.offsetWidth + "px";
+    tabLine.style.transform = "translateX(" + active.offsetLeft + "px)";
+  }
+  function paintAll() {
+    painters.forEach(function (f) { f(); });
+    paintTabLine();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-seg]"), function (seg) {
+    var sel = seg.getAttribute("role") === "tablist" ? '[aria-selected="true"]' : '[aria-pressed="true"]';
+    bindPill(seg, sel);
+  });
+  window.addEventListener("resize", paintAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintAll);
+
+  /* ---------- tabs ---------- */
+  function selectTab(name) {
+    state.tab = name;
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+    Object.keys(panes).forEach(function (k) { panes[k].hidden = (k !== name); });
+
+    var ga = gaFromEdd(state.edd);
+    if (name === "edd") {
+      eddInput.value = fmtISO(state.edd);
+    } else if (name === "lmp") {
+      lmpInput.value = fmtISO(state.edd - GESTATION_DAYS);
+    } else {
+      weekInput.value = String(Math.floor(Math.max(ga, 0) / 7));
+      dayInput.value = String(Math.max(ga, 0) % 7);
+    }
+    refreshAllEchoes();
+    refreshAllManuals();
+    paintAll();
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () { selectTab(t.dataset.tab); });
+    t.addEventListener("keydown", function (e) {
+      var list = visibleTabs(), i = list.indexOf(t), next = null;
+      if (e.key === "ArrowRight") next = list[(i + 1) % list.length];
+      if (e.key === "ArrowLeft") next = list[(i - 1 + list.length) % list.length];
+      if (e.key === "Home") next = list[0];
+      if (e.key === "End") next = list[list.length - 1];
+      if (next) { e.preventDefault(); next.focus(); selectTab(next.dataset.tab); }
+    });
+  });
+
+  /* ---------- inputs ---------- */
+  function markEdited() {
+    if (state.edited) return;
+    state.edited = true;
+    $("exampleNote").hidden = true;
+  }
+
+  function fromWeeksInput() {
+    var w = Number(weekInput.value);
+    var d = Number(dayInput.value);
+    if (!isFinite(w) || !isFinite(d)) return;
+    w = Math.min(Math.max(Math.floor(w), 0), 42);
+    d = Math.min(Math.max(Math.floor(d), 0), 6);
+    state.edd = TODAY + (GESTATION_DAYS - (w * 7 + d));
+    markEdited();
+    render();
+  }
+  weekInput.addEventListener("input", function () {
+    if (Number(weekInput.value) > 42) weekInput.value = "42";
+    if (weekInput.value !== "" && Number(weekInput.value) < 0) weekInput.value = "0";
+    fromWeeksInput();
+  });
+  dayInput.addEventListener("input", function () {
+    if (Number(dayInput.value) > 6) dayInput.value = "6";
+    if (dayInput.value !== "" && Number(dayInput.value) < 0) dayInput.value = "0";
+    fromWeeksInput();
+  });
+
+  /* ---------- 태아 수 / 쌍둥이 유형 ---------- */
+  var btnSingle = $("btn-single"), btnTwins = $("btn-twins");
+  var typeButtons = { unknown: $("btn-type-unknown"), dcda: $("btn-type-dcda"), mcda: $("btn-type-mcda") };
+
+  function setBabies(babies) {
+    state.babies = babies;
+    btnSingle.setAttribute("aria-pressed", babies === "single" ? "true" : "false");
+    btnTwins.setAttribute("aria-pressed", babies === "twins" ? "true" : "false");
+    updateConditional();
+    render();
+    paintAll();
+  }
+  btnSingle.addEventListener("click", function () { setBabies("single"); });
+  btnTwins.addEventListener("click", function () { setBabies("twins"); });
+
+  function setType(type) {
+    state.twinType = type;
+    Object.keys(typeButtons).forEach(function (k) {
+      typeButtons[k].setAttribute("aria-pressed", k === type ? "true" : "false");
+    });
+    $("twinNote").textContent = TWIN_NOTE[type];
+    render();
+    paintAll();
+  }
+  Object.keys(typeButtons).forEach(function (k) {
+    typeButtons[k].addEventListener("click", function () { setType(k); });
+  });
+
+  function updateConditional() {
+    $("twinTypeRow").hidden = !isMulti();
+    $("resultNote").hidden = !isMulti();
+    Array.prototype.forEach.call(document.querySelectorAll(".chk[data-when]"), function (b) {
+      b.hidden = b.getAttribute("data-when") !== "multi" || !isMulti();
+    });
+  }
+
+  /* ---------- checklist ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".chk"), function (b) {
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") === "true";
+      b.setAttribute("aria-pressed", on ? "false" : "true");
+    });
+  });
+
+  /* ---------- render ---------- */
+  var BASE_TIMELINE = [
+    { title: "1차 기형아 검사", week: "11–13주", start: 11, end: 13, desc: "목덜미 투명대 검사" },
+    { title: "2차 기형아 검사", week: "16–18주", start: 16, end: 18, desc: "쿼드 검사" },
+    { title: "정밀 초음파", week: "20–24주", start: 20, end: 24, desc: "아기 장기 발달 확인" },
+    { title: "태아 특약 기준일", week: "22주", start: 22, end: 22, emph: true, desc: "가입 가능 여부가 갈리는 시점" },
+    { title: "출산 예정일", week: "40주", start: 40, end: 40, desc: "출생 후 어린이보험으로 이어져요" }
+  ];
+  var TWIN_TIMELINE = { title: "쌍둥이 분만 시기", week: "37주", start: 37, end: 37, desc: "분만 시기 참고" };
+
+  function weekDateStart(edd, week) { return edd - (40 - week) * 7; }
+  function weekDateEnd(edd, week) { return edd - (40 - week) * 7 + 6; }
+
+  function stateMessage(ga) {
+    if (ga < 0) {
+      return { past: false, text: "예정일이 40주보다 뒤예요",
+        desc: "아직 임신 전이거나 예정일을 잘못 넣은 경우일 수 있어요. 산모수첩에 적힌 예정일을 다시 확인해 주세요." };
+    }
+    if (ga > GESTATION_DAYS) {
+      return { past: true, text: "출산 예정일이 지난 상태예요",
+        desc: "입력한 예정일로 계산하면 임신 40주가 지났어요. 실제 주수는 산부인과에서 확인해 주세요." };
+    }
+    if (ga < GUIDE_WEEK_DAYS) {
+      return { past: false, text: "16주 확인 시점 전이에요",
+        desc: "서류와 인수 기준을 미리 확인해 두는 시점이에요." };
+    }
+    if (ga < KEY_WEEK_DAYS) {
+      return { past: false, text: "22주 기준일 전이에요",
+        desc: "16주 확인 시점은 지났고, 아직 태아 특약 기준일(22주 0일) 전이에요." };
+    }
+    return { past: true, text: "22주 기준일이 지났어요",
+      desc: "출생 후 어린이보험으로 조건에 따라 검토할 수 있어요." };
+  }
+
+  function render() {
+    var edd = state.edd;
+    var ga = gaFromEdd(edd);
+    var key16 = edd - (GESTATION_DAYS - GUIDE_WEEK_DAYS);
+    var key22 = edd - (GESTATION_DAYS - KEY_WEEK_DAYS);
+    var due37 = edd - (GESTATION_DAYS - TWIN_WEEK_DAYS);
+
+    var msg = stateMessage(ga);
+    $("statusLine").className = "status" + (msg.past ? " past" : "");
+    $("statusText").textContent = msg.text;
+    $("statusDesc").textContent = msg.desc;
+
+    $("gaValue").innerHTML = gaHTML(ga) +
+      (ga < 0 || ga > 42 * 7 ? '<span class="out">(범위 밖)</span>' : "");
+    $("gaDate").textContent = fmtLong(TODAY) + " 기준";
+
+    setDD($("d16"), key16);
+    setDD($("d22"), key22);
+    $("d16Date").textContent = fmtDate(key16);
+    $("d22Date").textContent = fmtDate(key22);
+
+    setDD($("d40"), edd);
+    $("d40Date").textContent = fmtDate(edd);
+    $("row37").hidden = !isMulti();
+    $("gl37").hidden = !isMulti();
+    $("mark37").hidden = !isMulti();
+    if (isMulti()) {
+      setDD($("d37"), due37);
+      $("d37Date").textContent = fmtDate(due37);
+    }
+
+    var pct = Math.min(Math.max((ga / GESTATION_DAYS) * 100, 0), 100);
+    $("barFill").style.width = pct.toFixed(2) + "%";
+    $("barDot").style.left = Math.min(Math.max(pct, 0.9), 99.1).toFixed(2) + "%";
+
+    var warn = $("warn");
+    if (ga < 14 || ga > 42 * 7) {
+      warn.hidden = false;
+      warn.textContent = "입력한 날짜로 계산한 주수가 2~42주 범위를 벗어나요. 예정일을 다시 확인해 주세요.";
+    } else {
+      warn.hidden = true;
+    }
+
+    var list = $("timeline");
+    var items = BASE_TIMELINE.slice();
+    if (isMulti()) items.splice(4, 0, TWIN_TIMELINE);
+
+    var html = "";
+    items.forEach(function (item) {
+      var single = (item.start === item.end);
+      var startDay = weekDateStart(edd, item.start);
+      var endDay = single ? startDay : weekDateEnd(edd, item.end);
+      var isPast = TODAY > endDay;
+      var cls = (item.emph ? "key" : "") + (isPast ? " done" : "");
+      var dateText = single
+        ? fmtLong(startDay)
+        : fmtShort(startDay) + " – " + fmtShort(endDay);
+      var ddText = isPast ? "지난 일정" : dd(startDay);
+
+      html += '<li class="' + cls.trim() + '">'
+        + '<span class="tl-week">' + item.week + '</span>'
+        + '<div>'
+        +   '<div class="tl-head"><span class="tl-title">' + item.title + '</span>'
+        +   '<span class="tl-dd">' + ddText + '</span></div>'
+        +   '<p class="tl-meta">' + dateText + " · " + item.desc + '</p>'
+        + '</div>'
+        + '</li>';
+    });
+    list.innerHTML = html;
+
+    var track = $("gTrack");
+    if (track) {
+      track.setAttribute("aria-label", "임신 0주부터 40주까지의 진행 위치. 현재 " + gaText(ga) + ", 16주 확인 시점과 22주 태아 특약 기준일 표시");
+    }
+  }
+
+  function setDD(el, day) {
+    var txt = dd(day);
+    el.textContent = txt;
+    el.classList.toggle("past", txt.indexOf("D+") === 0);
+  }
+
+  /* ---------- copy ---------- */
+  function babyText() {
+    var base = BABY_LABEL[state.babies];
+    if (!isMulti()) return base;
+    return base + " · " + TYPE_LABEL[state.twinType];
+  }
+
+  function buildCopyText() {
+    var edd = state.edd;
+    var ga = gaFromEdd(edd);
+    var key16 = edd - (GESTATION_DAYS - GUIDE_WEEK_DAYS);
+    var key22 = edd - (GESTATION_DAYS - KEY_WEEK_DAYS);
+    var due37 = edd - (GESTATION_DAYS - TWIN_WEEK_DAYS);
+
+    var lines = ["[태아보험 기준일] " + fmtLong(TODAY) + " 기준"];
+    lines.push("· 태아 수: " + babyText());
+    lines.push("· 오늘 임신 주수: " + gaText(ga));
+    lines.push("· 16주 0일 (권장 확인): " + fmtLong(key16) + " · " + dd(key16));
+    lines.push("· 22주 0일 (태아 특약 기준일): " + fmtLong(key22) + " · " + dd(key22));
+    lines.push("· 출산 예정일 (40주 0일): " + fmtLong(edd) + " · " + dd(edd));
+    if (isMulti()) {
+      lines.push("· 37주 0일 (분만 시기 참고): " + fmtLong(due37) + " · " + dd(due37));
+    }
+    return lines.join("\n");
+  }
+
+  var toastTimer = null;
+  function showToast(text) {
+    var toast = $("toast");
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  $("copyBtn").addEventListener("click", function () {
+    var text = buildCopyText();
+    var done = function (ok) {
+      showToast(ok ? "결과를 복사했어요" : "복사하지 못했어요. 길게 눌러 선택해 주세요");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+        done(fallbackCopy(text));
+      });
+    } else {
+      done(fallbackCopy(text));
+    }
+  });
+
+  /* 오픈카톡: 새 창은 링크 기본 동작으로 바로 열고(팝업 차단 없음),
+     결과 복사는 실패해도 링크 이동을 막지 않는다. */
+  $("kakaoBtn").addEventListener("click", function () {
+    var text = buildCopyText();
+    var done = function (ok) {
+      showToast(ok ? "결과가 복사됐어요. 오픈카톡에 붙여넣어 보내 주세요"
+                   : "결과 복사는 안 됐어요. 오픈카톡에서 상담을 이어가 주세요");
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+          done(fallbackCopy(text));
+        });
+      } else {
+        done(fallbackCopy(text));
+      }
+    } catch (e) {
+      done(false);
+    }
+  });
+
+  /* ---------- init ---------- */
+  selectTab("edd");
+  updateConditional();
+  render();
+  refreshAllEchoes();
+  refreshAllManuals();
+  paintAll();
+})();
+</script>
+</body>
+</html>
